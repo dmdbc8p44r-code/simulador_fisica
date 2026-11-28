@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Núcleo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f7; --panel:#ffffff; --soft:#f4f6fb; --ink:#152038; --muted:#56617c; --line:#d3d9e6;
+  --accent:#479e2e; --accent-2:#000000; --on-accent:#ffffff; --ok:#2b8a3e; --bad:#c92a2a;
+  --display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --body:"Playfair Display",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 56px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 28px;padding:6px 0 18px}
+header h1{font:800 clamp(1.9rem,4.2vw,2.7rem)/1.05 var(--display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+header h1 em{font-style:normal;color:var(--accent)}
+header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
+.consts{font:12px/1.7 var(--mono);color:var(--muted);text-align:right}
+.consts sup{font-size:.75em}
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;position:sticky;top:6px;z-index:5;box-shadow:0 4px 18px rgba(10,20,40,.06)}
+.tabs button{font:700 .9rem var(--body);color:var(--muted);background:transparent;border:0;border-radius:9px;padding:9px 13px;cursor:pointer}
+.tabs button:hover{background:var(--soft);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--panel)}
+.intro{margin:24px 0 16px;display:grid;gap:4px}
+.intro h2{font:800 1.55rem/1.15 var(--display);margin:0;text-wrap:balance}
+.intro p{margin:0;color:var(--muted);max-width:72ch}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;min-width:0}
+.card h3{font:700 .76rem var(--body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px}
+.fld{display:grid;gap:5px;align-content:start}
+.fld[hidden]{display:none}
+.fld>label{font-size:.88rem;color:var(--muted)}
+select,input{font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:42px;width:100%}
+input[type=range]{padding:0;background:none;border:0;accent-color:var(--accent);min-height:auto}
+.rng{display:flex;align-items:center;gap:10px;min-height:42px}
+.rng output{font:600 1.05rem var(--mono);min-width:2.5ch;text-align:right;color:var(--accent)}
+.numu{display:flex;gap:6px;align-items:center}
+.numu>span{color:var(--muted);font-family:var(--mono)}
+.numu select{width:auto}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.fig svg{width:100%;height:auto;display:block;overflow:visible}
+.fig figcaption{color:var(--muted);font-size:.86rem;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{background:var(--soft);border-radius:12px;padding:10px 12px;border-left:3px solid var(--line);min-width:0}
+.tile.hi{border-left-color:var(--accent)}
+.tile.wide{grid-column:1/-1;overflow-x:auto}
+.tile small{display:block;color:var(--muted);font-size:.8rem}
+.tile b{display:block;font:600 1.08rem/1.35 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile>span{display:block;color:var(--muted);font:.8rem/1.4 var(--body)}
+.pill{display:inline-block;font:700 .82rem var(--body);padding:3px 11px;border-radius:999px;background:var(--ink);color:var(--panel)}
+.pill.ok{background:var(--ok);color:var(--panel)}
+.pill.bad{background:var(--bad);color:var(--panel)}
+.msg{padding:12px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--bad)}
+table.mini{border-collapse:collapse;width:100%;font:.86rem var(--mono);font-variant-numeric:tabular-nums}
+table.mini th{font:700 .74rem var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:4px 8px 6px 0}
+table.mini td{padding:5px 8px 5px 0;border-top:1px solid var(--line)}
+table.mini tr.best td{color:var(--accent);font-weight:600}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:16px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px}
+ol.steps li::before{content:counter(s);grid-row:1/span 8;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 .85rem var(--mono);color:var(--accent);border:1.5px solid var(--accent)}
+ol.steps h4{margin:2px 0 4px;font:700 1rem/1.3 var(--body)}
+.eq{font:.9rem/1.65 var(--mono);overflow-x:auto}
+.eq.f{color:var(--accent-2)}
+.eq.r{font-weight:600}
+ol.steps p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+sup,sub{font-size:.72em;line-height:0}
+.empty{color:var(--muted);font-size:.92rem;margin:0}
+/* figuras */
+.tx{fill:var(--muted);font:11px var(--mono)}
+.tx.k{fill:var(--ink);font-weight:600}
+.tx.a{fill:var(--accent);font-weight:600}
+.ax{stroke:var(--line);stroke-width:1.2;fill:none}
+.grid{stroke:var(--line);stroke-width:.7;opacity:.8}
+.dash{stroke-dasharray:4 4}
+.prot{fill:var(--accent);stroke:#fff;stroke-width:.8}
+.neut{fill:var(--accent-2);stroke:#fff;stroke-width:.8}
+.halo{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:5 4}
+.curve{fill:none;stroke:var(--accent-2);stroke-width:2.4}
+.curve2{fill:none;stroke:var(--accent);stroke-width:2.4}
+@media (max-width:880px){.work{grid-template-columns:1fr}}
+@media (max-width:620px){.consts{text-align:left}.wrap{padding:16px 16px 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1><em>Nimport matplotlib.pyplot as plt
+import numpy as np
+
+# Configuración de la figura con 2 subgráficas
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+# --- GRÁFICA 1: SERIE DE FOURIER (Señal Digital de Reloj) ---
+t1 = np.linspace(-np.pi, np.pi, 1000)
+# Onda cuadrada ideal
+onda_ideal = np.where(t1 >= 0, 1, -1)
+
+# Aproximación de Fourier con 1, 3 y 15 armónicos impares
+fourier_1 = (4 / np.pi) * np.sin(t1)
+fourier_5 = sum(
+    (4 / (n * np.pi)) * np.sin(n * t1) for n in range(1, 10, 2)
+)  # n=1,3,5,7,9
+fourier_15 = sum(
+    (4 / (n * np.pi)) * np.sin(n * t1) for n in range(1, 30, 2)
+)  # 15 términos
+
+ax1.plot(t1, onda_ideal, 'k--', label='Señal Digital Ideal (Bits)', alpha=0.6)
+ax1.plot(t1, fourier_1, label='1 Armónico (n=1)')
+ax1.plot(t1, fourier_5, label='5 Armónicos impares')
+ax1.plot(t1, fourier_15, label='15 Armónicos (Fenómeno de Gibbs)')
+ax1.set_title('Reconstrucción de Señal Digital (Serie de Fourier)')
+ax1.set_xlabel('Tiempo (rad)')
+ax1.set_ylabel('Voltaje (V)')
+ax1.grid(True, linestyle=':', alpha=0.7)
+ax1.legend()
+
+# --- GRÁFICA 2: TRANSFORMADA DE LAPLACE (Respuesta del Bus) ---
+t2 = np.linspace(0, 3, 500)
+# Solución analítica obtenida a mano: y(t) = 1 - e^(-2t)
+y_t = 1 - np.exp(-2 * t2)
+
+ax2.plot(
+    t2, y_t, 'b-', linewidth=2, label='Respuesta y(t) = 1 - e^(-2t)'
+)
+ax2.axhline(
+    0.864,
+    color='r',
+    linestyle='--',
+    label='t = 1s -> 0.864V (Umbral lógico 1)',
+)
+ax2.axvline(1.0, color='r', linestyle=':')
+ax2.set_title('Respuesta Transitoria del Canal (Laplace)')
+ax2.set_xlabel('Tiempo (segundos)')
+ax2.set_ylabel('Voltaje en el Receptor (V)')
+ax2.set_ylim(0, 1.1)
+ax2.grid(True, linestyle=':', alpha=0.7)
+ax2.legend()
+
+plt.tight_layout()
+plt.show()úcleo</em></h1>
+    <p>Física nuclear paso a paso: propiedades del núcleo atómico, defecto de masa y energía de enlace, decaimiento radiactivo y fisión/fusión nuclear. Cambia los datos y sigue la resolución.</p>
+  </div>
+  <div class="consts" aria-label="Constantes nucleares usadas">
+    r<sub>0</sub> = 1.2 × 10<sup>−15</sup> m (1.2 fm) · 1 u = 931.5 MeV/c²<br>
+    m<sub>p</sub> = 1.007276 u · m<sub>n</sub> = 1.008665 u · m(<sup>1</sup>H) = 1.007825 u<br>
+    N<sub>A</sub> = 6.022 × 10<sup>23</sup> mol<sup>−1</sup> · 1 Ci = 3.7 × 10<sup>10</sup> Bq
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Tipos de ejercicio nuclear"></nav>
+<main id="view"></main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const R0 = 1.2e-15, AMU_MEV = 931.494, MP = 1.007276, MN = 1.008665, MH = 1.007825, NA = 6.022e23, CI = 3.7e10, MEV_J = 1.60218e-13;
+
+// Base de núclidos representativos: [Z, A, símbolo, nombre, masa_atómica_u]
+const NUCLIDES = [
+  [2, 4, '⁴He', 'Helio-4 (Partícula α)', 4.002603],
+  [6, 12, '¹²C', 'Carbono-12', 12.000000],
+  [6, 14, '¹⁴C', 'Carbono-14', 14.003242],
+  [8, 16, '¹⁶O', 'Oxígeno-16', 15.994915],
+  [26, 56, '⁵⁶Fe', 'Hierro-56 (Máxima estabilidad)', 55.934937],
+  [36, 92, '⁹²Kr', 'Kriptón-92', 91.926156],
+  [56, 141, '¹⁴¹Ba', 'Bario-141', 140.914411],
+  [88, 226, '²²⁶Ra', 'Radio-226', 226.025410],
+  [92, 235, '²³⁵U', 'Uranio-235', 235.043930],
+  [92, 238, '²³⁸U', 'Uranio-238', 238.050788]
+];
+
+const neg = s => String(s).replace(/-/g,'−');
+function sci(x,d=4){
+  if(!isFinite(x)) return '∞';
+  if(x===0) return '0';
+  const a=Math.abs(x);
+  if(a>=0.01 && a<1e5) return neg(String(+x.toPrecision(d)));
+  const [m,e]=x.toExponential(d-1).split('e');
+  return neg(m)+' × 10<sup>'+neg(+e)+'</sup>';
+}
+const plain = (x,d=3) => neg(String(+x.toPrecision(d)));
+
+/* ---------- figuras SVG ---------- */
+function nucleusFig(Z, A){
+  const N = A - Z;
+  const cx = 180, cy = 180;
+  // Radio visual escalado con A^(1/3)
+  const rVis = Math.min(130, Math.max(26, 20 * Math.cbrt(A)));
+  let o = `<circle cx="${cx}" cy="${cy}" r="${rVis + 10}" class="halo"/>`;
+  
+  // Distribuir nucleones visualmente dentro de rVis usando espiral de Vogel
+  const totalDraw = Math.min(A, 160);
+  const ratioZ = Z / A;
+  let pCount = 0;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  
+  for(let i = 0; i < totalDraw; i++){
+    const frac = (i + 0.5) / totalDraw;
+    const rad = Math.sqrt(frac) * (rVis - 6);
+    const theta = i * goldenAngle;
+    const x = cx + rad * Math.cos(theta);
+    const y = cy + rad * Math.sin(theta);
+    const isProt = (pCount / (i + 1)) < ratioZ && pCount < Z;
+    if(isProt) pCount++;
+    const dotR = A > 100 ? 4.3 : A > 30 ? 5.5 : 7.5;
+    o += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dotR}" class="${isProt ? 'prot' : 'neut'}"/>`;
+  }
+  // Cota del radio nuclear
+  o += `<line x1="${cx}" y1="${cy}" x2="${cx + rVis}" y2="${cy}" stroke="var(--ink)" stroke-width="1.8"/>`;
+  o += `<text x="${cx + rVis/2}" y="${cy - 6}" text-anchor="middle" class="tx k">R = r₀·A¹/³</text>`;
+  // Leyenda
+  o += `<circle cx="30" cy="336" r="5" class="prot"/><text x="40" y="340" class="tx">Protones (Z = ${Z})</text>`;
+  o += `<circle cx="185" cy="336" r="5" class="neut"/><text x="195" y="340" class="tx">Neutrones (N = ${N})</text>`;
+
+  return {
+    svg: `<svg viewBox="0 0 360 355" role="img" aria-label="Esquema del núcleo atómico con protones y neutrones">${o}</svg>`,
+    cap: `Representación a escala relativa: el radio nuclear crece como A¹/³, manteniendo la densidad nuclear prácticamente constante.`
+  };
+}
+
+function bindingFig(curA, curBA){
+  // Curva esquemática realista de energía de enlace por nucleón (B/A vs A)
+  const pts = [
+    [2, 1.11], [4, 7.07], [7, 5.60], [12, 7.68], [16, 7.98],
+    [32, 8.49], [56, 8.79], [90, 8.71], [120, 8.51], [160, 8.20],
+    [200, 7.87], [238, 7.57]
+  ];
+  const x0=44, x1=415, y0=250, y1=30;
+  const sx = a => x0 + (a / 250) * (x1 - x0);
+  const sy = b => y0 - (b / 10) * (y0 - y1);
+
+  let o = '';
+  // Ejes y cuadrícula
+  for(let b=0; b<=9; b+=3){
+    const yy = sy(b);
+    o += `<line x1="${x0}" y1="${yy}" x2="${x1}" y2="${yy}" class="grid"/><text x="36" y="${yy+4}" text-anchor="end" class="tx">${b}</text>`;
+  }
+  for(let a=0; a<=240; a+=60){
+    const xx = sx(a);
+    o += `<line x1="${xx}" y1="${y1}" x2="${xx}" y2="${y0}" class="grid"/><text x="${xx}" y="${y0+16}" text-anchor="middle" class="tx">${a}</text>`;
+  }
+  o += `<polyline points="${x0},${y1} ${x0},${y0} ${x1},${y0}" class="ax"/>`;
+  o += `<text x="10" y="18" class="tx">B/A (MeV/nucleón)</text>`;
+  o += `<text x="${x1}" y="${y0+32}" text-anchor="end" class="tx">Número másico (A)</text>`;
+
+  // Zonas Fusión vs Fisión
+  o += `<text x="${sx(24)}" y="${y1+14}" text-anchor="middle" class="tx a">← Fusión</text>`;
+  o += `<text x="${sx(165)}" y="${y1+14}" text-anchor="middle" class="tx">Fisión →</text>`;
+
+  // Curva
+  let pathD = pts.map((p,i) => (i?'L':'M') + sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ');
+  o += `<path d="${pathD}" class="curve"/>`;
+
+  // Punto actual
+  const px = sx(Math.min(250, curA)), py = sy(Math.min(10, Math.max(0, curBA)));
+  o += `<line x1="${px}" y1="${py}" x2="${px}" y2="${y0}" class="dash" stroke="var(--accent)"/>`;
+  o += `<circle cx="${px}" cy="${py}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="1.5"/>`;
+  o += `<text x="${Math.min(x1-45, px+8)}" y="${Math.max(y1+25, py-8)}" class="tx a">A=${curA} (${plain(curBA,3)} MeV)</text>`;
+
+  return {
+    svg: `<svg viewBox="0 0 440 295" role="img" aria-label="Curva de energía de enlace por nucleón">${o}</svg>`,
+    cap: `Curva de estabilidad nuclear: el máximo se alcanza cerca del Hierro-56 (~8.79 MeV/nucleón).`
+  };
+}
+
+function decayFig(tHalf, tElapsed, n0, nRem){
+  const x0=44, x1=415, y0=240, y1=30;
+  const maxT = Math.max(tElapsed * 1.25, tHalf * 4);
+  const sx = t => x0 + (t / maxT) * (x1 - x0);
+  const sy = frac => y0 - frac * (y0 - y1);
+
+  let o = '';
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+    const yy = sy(f);
+    o += `<line x1="${x0}" y1="${yy}" x2="${x1}" y2="${yy}" class="grid"/><text x="38" y="${yy+4}" text-anchor="end" class="tx">${Math.round(f*100)}%</text>`;
+  });
+  o += `<polyline points="${x0},${y1} ${x0},${y0} ${x1},${y0}" class="ax"/>`;
+  o += `<text x="10" y="18" class="tx">N(t) / N₀</text>`;
+  o += `<text x="${x1}" y="${y0+28}" text-anchor="end" class="tx">Tiempo transcurrido (t)</text>`;
+
+  // Curva exponencial N(t) = N0 * (1/2)^(t/T1/2)
+  let d = '';
+  for(let i=0; i<=80; i++){
+    const tt = (i / 80) * maxT;
+    const fr = Math.pow(0.5, tt / tHalf);
+    d += (i?'L':'M') + sx(tt).toFixed(1) + ',' + sy(fr).toFixed(1);
+  }
+  o += `<path d="${d}" class="curve"/>`;
+
+  // Marca de vida media T1/2
+  if(tHalf <= maxT){
+    const xh = sx(tHalf), yh = sy(0.5);
+    o += `<line x1="${xh}" y1="${yh}" x2="${xh}" y2="${y0}" class="dash" stroke="var(--muted)"/>`;
+    o += `<circle cx="${xh}" cy="${yh}" r="4" fill="var(--accent-2)"/>`;
+    o += `<text x="${xh+5}" y="${yh-6}" class="tx">T₁/₂ (50%)</text>`;
+  }
+
+  // Punto evaluado t
+  const xt = sx(tElapsed), yt = sy(nRem / n0);
+  o += `<line x1="${xt}" y1="${yt}" x2="${xt}" y2="${y0}" class="dash" stroke="var(--accent)"/>`;
+  o += `<circle cx="${xt}" cy="${yt}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="1.5"/>`;
+  o += `<text x="${Math.min(x1-70, xt+8)}" y="${Math.max(y1+14, yt-8)}" class="tx a">t: ${plain(nRem/n0*100,3)}%</text>`;
+
+  return {
+    svg: `<svg viewBox="0 0 440 280" role="img" aria-label="Curva de decaimiento radiactivo exponencial">${o}</svg>`,
+    cap: `Ley de desintegración radiactiva: en cada periodo de semidesintegración (T₁/₂), la población de núcleos se reduce a la mitad.`
+  };
+}
+
+function reactionFig(mode){
+  let o = '';
+  if(mode === 'alfa'){
+    o += `<circle cx="95" cy="110" r="38" class="prot" opacity=".85"/><text x="95" y="114" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="13">ᴬX_Z</text>`;
+    o += `<line x1="145" y1="110" x2="210" y2="110" stroke="var(--ink)" stroke-width="2.5"/><polygon points="218,110 207,104 207,116" fill="var(--ink)"/>`;
+    o += `<circle cx="275" cy="110" r="32" class="neut"/><text x="275" y="114" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="12">ᴬ⁻⁴Y_Z₋₂</text>`;
+    o += `<text x="323" y="115" class="tx k">+</text>`;
+    o += `<circle cx="370" cy="110" r="18" class="prot"/><text x="370" y="114" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="11">⁴He (α)</text>`;
+  } else if(mode === 'beta'){
+    o += `<circle cx="95" cy="110" r="36" class="neut"/><text x="95" y="114" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="13">ᴬX_Z</text>`;
+    o += `<line x1="145" y1="110" x2="210" y2="110" stroke="var(--ink)" stroke-width="2.5"/><polygon points="218,110 207,104 207,116" fill="var(--ink)"/>`;
+    o += `<circle cx="275" cy="110" r="36" class="prot"/><text x="275" y="114" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="12">ᴬY_Z₊₁</text>`;
+    o += `<text x="325" y="115" class="tx k">+</text>`;
+    o += `<circle cx="375" cy="110" r="14" fill="var(--ink)"/><text x="375" y="114" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="10">e⁻ + ν̄</text>`;
+  } else {
+    // Fisión U-235
+    o += `<circle cx="50" cy="110" r="7" class="neut"/><text x="50" y="96" text-anchor="middle" class="tx">¹n</text>`;
+    o += `<line x1="62" y1="110" x2="92" y2="110" stroke="var(--accent-2)" stroke-width="2"/><polygon points="98,110 90,106 90,114" fill="var(--accent-2)"/>`;
+    o += `<circle cx="140" cy="110" r="36" class="prot"/><text x="140" y="114" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="12">²³⁵U</text>`;
+    o += `<line x1="186" y1="110" x2="230" y2="110" stroke="var(--ink)" stroke-width="2.5"/><polygon points="238,110 228,104 228,116" fill="var(--ink)"/>`;
+    o += `<circle cx="295" cy="75" r="24" class="neut"/><text x="295" y="79" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="11">¹⁴¹Ba</text>`;
+    o += `<circle cx="295" cy="145" r="20" class="neut"/><text x="295" y="149" text-anchor="middle" fill="#fff" font-family="var(--mono)" font-weight="700" font-size="11">⁹²Kr</text>`;
+    o += `<text x="345" y="114" class="tx a">+ 3 ¹n + Q</text>`;
+  }
+  return {
+    svg: `<svg viewBox="0 0 430 215" role="img" aria-label="Esquema de reacción nuclear">${o}</svg>`,
+    cap: `Conservación nuclear: en toda reacción se conservan el número total de nucleones (A) y la carga eléctrica total (Z).`
+  };
+}
+
+/* ---------- módulos ---------- */
+const MODS = [
+  {
+    id: 'propiedades',
+    label: 'Radio y densidad nuclear',
+    intro: 'Calcula el número de protones, neutrones, radio nuclear, volumen y densidad de cualquier núcleo a partir de su número atómico (Z) y número másico (A).',
+    ctrls: [
+      {id:'Z', label:'Número atómico Z (protones)', type:'range', min:1, max:92, val:26},
+      {id:'A', label:'Número másico A (nucleones)', type:'range', min:1, max:238, val:56}
+    ],
+    run(v){
+      const Z = +v.Z, A = +v.A;
+      if(A < Z) return {err: 'El número másico A (protones + neutrones) no puede ser menor que el número atómico Z. Ajusta A ≥ Z.', fig: nucleusFig(Z, Z)};
+      const N = A - Z;
+      const R = R0 * Math.cbrt(A);
+      const R_fm = R * 1e15;
+      const Vol = (4/3) * Math.PI * Math.pow(R, 3);
+      const masa_kg = A * 1.66054e-27;
+      const dens = masa_kg / Vol;
+      const relNZ = (N / Z);
+      return {
+        res: [
+          {k:'Composición', v:`${Z} p⁺ · ${N} n⁰`, s:`Relación N/Z = ${plain(relNZ,3)}`, hi:1},
+          {k:'Radio nuclear R', v:`${sci(R_fm)} fm`, s:`${sci(R)} m`, hi:1},
+          {k:'Volumen nuclear V', v:`${sci(Vol)} m³`, s:'V = (4/3)πR³'},
+          {k:'Densidad nuclear ρ', v:`${sci(dens)} kg/m³`, s:'Prácticamente constante en todos los núcleos', hi:1}
+        ],
+        steps: [
+          {h:'Número de neutrones (N)', f:'N = A − Z', s:`N = ${A} − ${Z}`, r:`${N} neutrones`},
+          {h:'Radio del núcleo', f:'R = r₀ · A¹/³', s:`R = (1.2 × 10⁻¹⁵ m) · (${A})¹/³ = (1.2 × 10⁻¹⁵)(${plain(Math.cbrt(A),4)})`, r:`${sci(R)} m = ${sci(R_fm)} fm`, n:'1 femtómetro (fm) equivale a 10⁻¹⁵ metros.'},
+          {h:'Volumen esférico del núcleo', f:'V = (4/3) · π · R³', s:`V = (4/3)π(${sci(R)} m)³`, r:`${sci(Vol)} m³`},
+          {h:'Densidad de la materia nuclear', f:'ρ = m / V ≈ (A · 1.6605 × 10⁻²⁷ kg) / V', s:`ρ = (${A} × 1.6605 × 10⁻²⁷ kg) / (${sci(Vol)} m³)`, r:`${sci(dens)} kg/m³`, n:'Como el volumen es proporcional a A, la densidad nuclear es independiente del elemento (~2.3 × 10¹⁷ kg/m³).'}
+        ],
+        fig: nucleusFig(Z, A)
+      };
+    }
+  },
+  {
+    id: 'enlace',
+    label: 'Energía de enlace',
+    intro: 'La masa de un núcleo es menor que la suma de sus protones y neutrones libres. Esa diferencia (defecto de masa) se convierte en la energía que mantiene unido al núcleo.',
+    ctrls: [
+      {id:'nuc', label:'Núclido de referencia', type:'select', opts: NUCLIDES.map((n,i)=>[i, `${n[2]} — ${n[3]}`]), val:4}
+    ],
+    run(v){
+      const [Z, A, sym, name, mAtom] = NUCLIDES[+v.nuc];
+      const N = A - Z;
+      // Usando masa de átomos neutros de 1H para cancelar electrones automáticamente: Δm = Z*m(1H) + N*mn - M_átomo
+      const mParts = Z * MH + N * MN;
+      const dm = mParts - mAtom;
+      const B_MeV = dm * AMU_MEV;
+      const BA_MeV = B_MeV / A;
+      const B_J = B_MeV * MEV_J;
+      return {
+        res: [
+          {k:'Núclido', v:sym, s:`Z = ${Z}, N = ${N}, A = ${A}`},
+          {k:'Defecto de masa Δm', v:`${sci(dm,5)} u`, s:`Suma partes: ${plain(mParts,6)} u`, hi:1},
+          {k:'Energía de enlace total (B)', v:`${sci(B_MeV,5)} MeV`, s:`${sci(B_J)} J`, hi:1},
+          {k:'Enlace por nucleón (B/A)', v:`${sci(BA_MeV,4)} MeV`, s:'Medida directa de estabilidad nuclear', hi:1}
+        ],
+        steps: [
+          {h:'Suma de masas de los nucleones libres', f:'M_nucleones = Z · m(¹H) + N · mₙ', s:`M_nucleones = ${Z}(1.007825 u) + ${N}(1.008665 u)`, r:`${plain(mParts,7)} u`, n:'Se usa la masa del átomo de ¹H para que las masas de los Z electrones se cancelen con la masa atómica tabulada.'},
+          {h:'Defecto de masa (Δm)', f:'Δm = M_nucleones − M_átomo', s:`Δm = ${plain(mParts,7)} u − ${plain(mAtom,7)} u`, r:`${sci(dm,5)} u`},
+          {h:'Energía de enlace total (B = Δm · c²)', f:'B = Δm · (931.494 MeV/u)', s:`B = (${sci(dm,5)} u)(931.494 MeV/u)`, r:`${sci(B_MeV,5)} MeV = ${sci(B_J)} J`},
+          {h:'Energía de enlace por nucleón (B/A)', f:'B/A = B / A', s:`B/A = ${sci(B_MeV,5)} MeV / ${A}`, r:`${sci(BA_MeV,4)} MeV/nucleón`, n:'Mientras mayor sea B/A, más energía se requiere para desarmar el núcleo (más estable es).'}
+        ],
+        fig: bindingFig(A, BA_MeV)
+      };
+    }
+  },
+  {
+    id: 'decaimiento',
+    label: 'Decaimiento radiactivo',
+    intro: 'Calcula la constante de desintegración (λ), los núcleos restantes N(t) y la actividad radiactiva (en Becquerels y Curies) tras un tiempo determinado.',
+    ctrls: [
+      {id:'thalf', label:'Vida media T₁/₂ (años)', type:'number', min:0.001, step:'any', unit:'años', val:5730},
+      {id:'t', label:'Tiempo transcurrido t (años)', type:'number', min:0, step:'any', unit:'años', val:11460},
+      {id:'n0', label:'Núcleos iniciales N₀', type:'number', min:1, step:'any', unit:'núcleos', val:1e12}
+    ],
+    run(v){
+      const th = +v.thalf, t = +v.t, n0 = +v.n0;
+      if(!(th > 0 && t >= 0 && n0 > 0)) return {err: 'Ingresa valores positivos para la vida media, el tiempo y los núcleos iniciales.'};
+      const th_s = th * 365.25 * 86400;
+      const lam_yr = Math.LN2 / th;
+      const lam_s = Math.LN2 / th_s;
+      const nRem = n0 * Math.exp(-lam_yr * t);
+      const act0_Bq = lam_s * n0;
+      const act_Bq = lam_s * nRem;
+      const act_Ci = act_Bq / CI;
+      const vidas = t / th;
+      return {
+        res: [
+          {k:'Constante de decaimiento λ', v:`${sci(lam_s)} s⁻¹`, s:`${sci(lam_yr)} años⁻¹`},
+          {k:'Núcleos restantes N(t)', v:`${sci(nRem)}`, s:`${plain(nRem/n0*100,3)} % de la muestra original`, hi:1},
+          {k:'Actividad actual R(t)', v:`${sci(act_Bq)} Bq`, s:`${sci(act_Ci)} Ci (Curies)`, hi:1},
+          {k:'Vidas medias transcurridas', v:`${plain(vidas,3)} T₁/₂`, s:`N(t) = N₀ · (1/2)^(${plain(vidas,2)})`}
+        ],
+        steps: [
+          {h:'Constante de desintegración (λ)', f:'λ = ln(2) / T₁/₂', s:`λ = 0.69315 / (${sci(th)} años × 3.15576 × 10⁷ s/año)`, r:`${sci(lam_s)} s⁻¹ (${sci(lam_yr)} años⁻¹)`},
+          {h:'Núcleos sin desintegrar tras el tiempo t', f:'N(t) = N₀ · e^(−λ·t)', s:`N(t) = (${sci(n0)}) · e^(−${sci(lam_yr)} · ${t})`, r:`${sci(nRem)} núcleos`},
+          {h:'Actividad radiactiva actual R(t)', f:'R(t) = λ · N(t)', s:`R(t) = (${sci(lam_s)} s⁻¹)(${sci(nRem)})`, r:`${sci(act_Bq)} Bq`, n:'1 Becquerel (Bq) equivale a 1 desintegración por segundo.'},
+          {h:'Conversión a Curies (Ci)', f:'R(Ci) = R(Bq) / (3.7 × 10¹⁰ Bq/Ci)', s:`R(Ci) = ${sci(act_Bq)} / (3.7 × 10¹⁰)`, r:`${sci(act_Ci)} Ci`}
+        ],
+        fig: decayFig(th, t, n0, nRem)
+      };
+    }
+  },
+  {
+    id: 'reacciones',
+    label: 'Desintegración y fisión (Q)',
+    intro: 'Analiza el balance de conservación de nucleones (A), carga (Z) y energía liberada (valor Q) en decaimientos Alfa, Beta negativo y Fisión nuclear inducida.',
+    ctrls: [
+      {id:'mode', label:'Tipo de reacción nuclear', type:'select', opts:[
+        ['alfa', 'Decaimiento Alfa (²²⁶Ra → ²²²Rn + ⁴He)'],
+        ['beta', 'Decaimiento Beta⁻ (¹⁴C → ¹⁴N + e⁻ + ν̄)'],
+        ['fision', 'Fisión del Uranio-235 (²³⁵U + ¹n → ¹⁴¹Ba + ⁹²Kr + 3¹n)']
+      ], val:'fision'}
+    ],
+    run(v){
+      const m = v.mode;
+      if(m === 'alfa'){
+        // 226Ra (226.025410) -> 222Rn (222.017578) + 4He (4.002603)
+        const mi = 226.025410, mf = 222.017578 + 4.002603;
+        const dm = mi - mf, Q = dm * AMU_MEV;
+        return {
+          res:[
+            {k:'Ecuación balanceada', v:'²²⁶₈₈Ra → ²²²₈₆Rn + ⁴₂He', s:'ΔA = −4, ΔZ = −2', hi:1},
+            {k:'Defecto de masa Δm', v:`${sci(dm,5)} u`, s:`M_inicial − M_final`},
+            {k:'Energía liberada (Q)', v:`${sci(Q,4)} MeV`, s:'Reacción exotérmica (Q > 0)', hi:1}
+          ],
+          steps:[
+            {h:'Conservación de nucleones y carga', f:'A_inicial = A_final   y   Z_inicial = Z_final', s:'226 = 222 + 4   y   88 = 86 + 2', r:'Núcleo hijo: Radón-222 (Z = 86)'},
+            {h:'Balance de masas atómicas', f:'Δm = M(²²⁶Ra) − [M(²²²Rn) + M(⁴He)]', s:'Δm = 226.025410 u − (222.017578 u + 4.002603 u)', r:`${sci(dm,5)} u`},
+            {h:'Cálculo del valor Q de la reacción', f:'Q = Δm · 931.494 MeV/u', s:`Q = (${sci(dm,5)} u)(931.494 MeV/u)`, r:`+${sci(Q,4)} MeV`, n:'Esta energía se reparte como energía cinética entre la partícula alfa (~4.78 MeV) y el retroceso del núcleo de radón.'}
+          ],
+          fig: reactionFig('alfa')
+        };
+      } else if(m === 'beta'){
+        // 14C (14.003242) -> 14N (14.003074) + e- (con masas atómicas neutras los electrones se cancelan directamente)
+        const mi = 14.003242, mf = 14.003074;
+        const dm = mi - mf, Q = dm * AMU_MEV;
+        return {
+          res:[
+            {k:'Ecuación balanceada', v:'¹⁴₆C → ¹⁴₇N + e⁻ + ν̄ₑ', s:'Un neutrón se transforma en protón', hi:1},
+            {k:'Defecto de masa Δm', v:`${sci(dm,5)} u`, s:'M_átomo(¹⁴C) − M_átomo(¹⁴N)'},
+            {k:'Energía liberada (Q)', v:`${sci(Q,4)} MeV`, s:`${sci(Q*1000,4)} keV (repartida entre e⁻ y ν̄ₑ)`, hi:1}
+          ],
+          steps:[
+            {h:'Conservación de nucleones y carga', f:'A = 14 (constante)   ;   6 = 7 + (−1)', s:'Un neutrón interno decae: ¹n → ¹p + e⁻ + ν̄ₑ', r:'Núcleo hijo: Nitrógeno-14 (Z = 7)'},
+            {h:'Diferencia de masas atómicas', f:'Δm = M(¹⁴C) − M(¹⁴N)', s:'Δm = 14.003242 u − 14.003074 u', r:`${sci(dm,5)} u`, n:'Al usar masas atómicas neutras, el electrón adicional de la nube del Nitrógeno-14 compensa exactamente la masa del electrón emitido.'},
+            {h:'Cálculo del valor Q', f:'Q = Δm · 931.494 MeV/u', s:`Q = (${sci(dm,5)} u)(931.494 MeV/u)`, r:`+${sci(Q,4)} MeV`}
+          ],
+          fig: reactionFig('beta')
+        };
+      } else {
+        // 235U (235.043930) + n (1.008665) -> 141Ba (140.914411) + 92Kr (91.926156) + 3n (3*1.008665)
+        const mi = 235.043930 + MN;
+        const mf = 140.914411 + 91.926156 + 3 * MN;
+        const dm = mi - mf, Q = dm * AMU_MEV;
+        return {
+          res:[
+            {k:'Ecuación balanceada', v:'²³⁵U + ¹n → ¹⁴¹Ba + ⁹²Kr + 3¹n', s:'A: 236 = 236 · Z: 92 = 56 + 36', hi:1},
+            {k:'Defecto de masa Δm', v:`${sci(dm,5)} u`, s:`${plain(mi,6)} u → ${plain(mf,6)} u`},
+            {k:'Energía liberada (Q)', v:`${sci(Q,4)} MeV`, s:'~200 MeV por cada núcleo fisionado', hi:1}
+          ],
+          steps:[
+            {h:'Verificación de conservación', f:'235 + 1 = 141 + 92 + 3(1)   y   92 + 0 = 56 + 36 + 0', s:'Se liberan 3 neutrones rápidos capaces de sostener una reacción en cadena.', r:'Reacción balanceada (A = 236, Z = 92)'},
+            {h:'Masa total antes y después de la fisión', f:'Δm = [M(²³⁵U) + mₙ] − [M(¹⁴¹Ba) + M(⁹²Kr) + 3mₙ]', s:`Δm = ${plain(mi,6)} u − ${plain(mf,6)} u`, r:`${sci(dm,5)} u`},
+            {h:'Energía liberada por fisión (Q)', f:'Q = Δm · 931.494 MeV/u', s:`Q = (${sci(dm,5)} u)(931.494 MeV/u)`, r:`+${sci(Q,4)} MeV`, n:'Equivale a ~2.77 × 10⁻¹¹ J por núcleo (millones de veces más energía que una reacción química).'}
+          ],
+          fig: reactionFig('fision')
+        };
+      }
+    }
+  }
+];
+
+/* ---------- estado y render ---------- */
+const state = {};
+MODS.forEach(m => { state[m.id] = {}; m.ctrls.forEach(c => state[m.id][c.id] = c.val); });
+let cur = null;
+
+function ctrlHTML(c, v){
+  const id = 'c_' + c.id; let inner;
+  if(c.type === 'select') inner = `<select id="${id}" data-k="${c.id}">${c.opts.map(([a,b])=>`<option value="${a}"${String(v[c.id])===String(a)?' selected':''}>${b}</option>`).join('')}</select>`;
+  else if(c.type === 'range') inner = `<div class="rng"><input type="range" id="${id}" data-k="${c.id}" min="${c.min}" max="${c.max}" step="1" value="${v[c.id]}"><output id="${id}_o" for="${id}">${v[c.id]}</output></div>`;
+  else inner = `<div class="numu"><input type="number" id="${id}" data-k="${c.id}" ${c.min!=null?`min="${c.min}"`:''} step="${c.step||'any'}" value="${v[c.id]}" inputmode="decimal">${c.unit?`<span>${c.unit}</span>`:''}</div>`;
+  return `<div class="fld"><label for="${id}">${c.label}</label>${inner}</div>`;
+}
+function stepsHTML(st){
+  return `<ol class="steps">${st.map(s=>`<li><h4>${s.h}</h4>${s.f?`<div class="eq f">${s.f}</div>`:''}${s.s?`<div class="eq">${s.s}</div>`:''}${s.r?`<div class="eq r">⇒ ${s.r}</div>`:''}${s.n?`<p>${s.n}</p>`:''}</li>`).join('')}</ol>`;
+}
+function tilesHTML(res){
+  return res.map(t=>`<div class="tile${t.hi?' hi':''}${t.wide?' wide':''}"><small>${t.k}</small><b>${t.v}</b>${t.s?`<span>${t.s}</span>`:''}</div>`).join('');
+}
+function renderTabs(){
+  $('#tabs').innerHTML = MODS.map(m=>`<button role="tab" id="t_${m.id}" aria-selected="${cur&&cur.id===m.id}" aria-controls="view">${m.label}</button>`).join('');
+  MODS.forEach(m => $('#t_'+m.id).onclick = () => { if(location.hash !== '#'+m.id) location.hash = m.id; else show(m.id); });
+}
+function show(id){
+  cur = MODS.find(m => m.id === id) || MODS[0];
+  renderTabs();
+  $('#view').innerHTML = `<section class="intro"><h2>${cur.label}</h2><p>${cur.intro}</p></section>
+  <div class="work"><div class="col"><div class="card"><h3>Datos</h3><div class="ctrls" id="ctrls"></div></div><figure class="card fig" id="fig"></figure></div>
+  <div class="col"><div class="card"><h3>Resultados</h3><div class="tiles" id="tiles"></div></div><div class="card"><h3>Resolución paso a paso</h3><div id="steps"></div></div></div></div>`;
+  renderCtrls(); compute();
+}
+function renderCtrls(){
+  const v = state[cur.id];
+  $('#ctrls').innerHTML = cur.ctrls.map(c => ctrlHTML(c, v)).join('');
+  $('#ctrls').querySelectorAll('[data-k]').forEach(el => {
+    el.addEventListener('input', () => {
+      const k = el.dataset.k; v[k] = el.value;
+      const o = $('#' + el.id + '_o'); if(o) o.textContent = el.value;
+      compute();
+    });
+  });
+}
+function compute(){
+  const out = cur.run(state[cur.id]);
+  if(out.err){ $('#tiles').innerHTML = `<div class="msg tile wide">${out.err}</div>`; $('#steps').innerHTML = '<p class="empty">Corrige los datos para ver la resolución.</p>'; }
+  else { $('#tiles').innerHTML = tilesHTML(out.res); $('#steps').innerHTML = stepsHTML(out.steps); }
+  const f = out.fig;
+  $('#fig').innerHTML = f ? `${f.svg}${f.cap?`<figcaption>${f.cap}</figcaption>`:''}` : '<p class="empty">Sin figura para estos datos.</p>';
+}
+const fromHash = () => show((location.hash || '#propiedades').slice(1));
+addEventListener('hashchange', fromHash);
+fromHash();
+</script>
+</body>
+</html>
