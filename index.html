@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#eef1f7; --panel:#ffffff; --soft:#f4f6fb; --ink:#152038; --muted:#56617c; --line:#d3d9e6;
-  --accent:#479e2e; --accent-2:#000000; --on-accent:#ffffff; --ok:#2b8a3e; --bad:#c92a2a;
+  --accent:#d24a12; --accent-2:#2a5bd7; --on-accent:#ffffff; --ok:#2b8a3e; --bad:#c92a2a;
   --display:"Playfair Display",Georgia,"Times New Roman",serif;
   --body:"Playfair Display",Georgia,"Times New Roman",serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
@@ -96,60 +96,7 @@ sup,sub{font-size:.72em;line-height:0}
 <div class="wrap">
 <header class="top">
   <div>
-    <h1><em>Nimport matplotlib.pyplot as plt
-import numpy as np
-
-# Configuración de la figura con 2 subgráficas
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
-
-# --- GRÁFICA 1: SERIE DE FOURIER (Señal Digital de Reloj) ---
-t1 = np.linspace(-np.pi, np.pi, 1000)
-# Onda cuadrada ideal
-onda_ideal = np.where(t1 >= 0, 1, -1)
-
-# Aproximación de Fourier con 1, 3 y 15 armónicos impares
-fourier_1 = (4 / np.pi) * np.sin(t1)
-fourier_5 = sum(
-    (4 / (n * np.pi)) * np.sin(n * t1) for n in range(1, 10, 2)
-)  # n=1,3,5,7,9
-fourier_15 = sum(
-    (4 / (n * np.pi)) * np.sin(n * t1) for n in range(1, 30, 2)
-)  # 15 términos
-
-ax1.plot(t1, onda_ideal, 'k--', label='Señal Digital Ideal (Bits)', alpha=0.6)
-ax1.plot(t1, fourier_1, label='1 Armónico (n=1)')
-ax1.plot(t1, fourier_5, label='5 Armónicos impares')
-ax1.plot(t1, fourier_15, label='15 Armónicos (Fenómeno de Gibbs)')
-ax1.set_title('Reconstrucción de Señal Digital (Serie de Fourier)')
-ax1.set_xlabel('Tiempo (rad)')
-ax1.set_ylabel('Voltaje (V)')
-ax1.grid(True, linestyle=':', alpha=0.7)
-ax1.legend()
-
-# --- GRÁFICA 2: TRANSFORMADA DE LAPLACE (Respuesta del Bus) ---
-t2 = np.linspace(0, 3, 500)
-# Solución analítica obtenida a mano: y(t) = 1 - e^(-2t)
-y_t = 1 - np.exp(-2 * t2)
-
-ax2.plot(
-    t2, y_t, 'b-', linewidth=2, label='Respuesta y(t) = 1 - e^(-2t)'
-)
-ax2.axhline(
-    0.864,
-    color='r',
-    linestyle='--',
-    label='t = 1s -> 0.864V (Umbral lógico 1)',
-)
-ax2.axvline(1.0, color='r', linestyle=':')
-ax2.set_title('Respuesta Transitoria del Canal (Laplace)')
-ax2.set_xlabel('Tiempo (segundos)')
-ax2.set_ylabel('Voltaje en el Receptor (V)')
-ax2.set_ylim(0, 1.1)
-ax2.grid(True, linestyle=':', alpha=0.7)
-ax2.legend()
-
-plt.tight_layout()
-plt.show()úcleo</em></h1>
+    <h1>Laboratorio del <em>núcleo</em></h1>
     <p>Física nuclear paso a paso: propiedades del núcleo atómico, defecto de masa y energía de enlace, decaimiento radiactivo y fisión/fusión nuclear. Cambia los datos y sigue la resolución.</p>
   </div>
   <div class="consts" aria-label="Constantes nucleares usadas">
